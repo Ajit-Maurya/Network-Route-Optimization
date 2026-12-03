@@ -3,23 +3,50 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import RouteQuery
+from .models import Edge, Node, RouteQuery
 from .serializers import (
     EdgeCreateSerializer,
+    EdgeSerializer,
     HistoryQuerySerializer,
     NodeSerializer,
     RouteQuerySerializer,
     RouteRequestSerializer,
 )
 from .services.edges import create_edge
+from .services.errors import ServiceError
 from .services.routing import find_shortest_route
 
 
-class NodeListCreateView(generics.CreateAPIView):
+def delete_or_404(model, label, pk):
+    """Delete one row (cascades follow the model's FKs) or raise a 404 ServiceError."""
+    deleted, _ = model.objects.filter(pk=pk).delete()
+    if not deleted:
+        raise ServiceError(f"{label} {pk} does not exist.", status=status.HTTP_404_NOT_FOUND)
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class NodeListCreateView(generics.ListCreateAPIView):
+    queryset = Node.objects.order_by("id")
     serializer_class = NodeSerializer
 
 
+class NodeDetailView(APIView):
+    def delete(self, request, pk):
+        # Edges touching the node are removed by the cascade; route history is untouched.
+        return delete_or_404(Node, "Node", pk)
+
+
+class EdgeDetailView(APIView):
+    def delete(self, request, pk):
+        # Edges are undirected and stored once, so this removes both directions.
+        return delete_or_404(Edge, "Edge", pk)
+
+
 class EdgeListCreateView(APIView):
+    def get(self, request):
+        edges = Edge.objects.select_related("node_a", "node_b").order_by("id")
+        return Response(EdgeSerializer(edges, many=True).data)
+
     def post(self, request):
         serializer = EdgeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

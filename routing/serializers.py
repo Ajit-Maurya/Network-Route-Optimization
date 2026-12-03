@@ -6,7 +6,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
-from .models import Node, RouteQuery
+from .models import Edge, Node, RouteQuery
 
 
 class StrictCharField(serializers.CharField):
@@ -129,3 +129,15 @@ class RouteQuerySerializer(serializers.ModelSerializer):
             "status",
             "error",
         ]
+
+
+class EdgeSerializer(serializers.ModelSerializer):
+    """Read-only view of a stored edge, with the node names in stored (canonical) order."""
+
+    source = serializers.CharField(source="node_a.name", read_only=True)
+    destination = serializers.CharField(source="node_b.name", read_only=True)
+    latency = serializers.FloatField(read_only=True)
+
+    class Meta:
+        model = Edge
+        fields = ["id", "source", "destination", "latency"]
