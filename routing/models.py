@@ -47,7 +47,8 @@ class RouteQuery(models.Model):
     # Binary collation, like Node.name, so history filters are case-sensitive.
     source = models.CharField(max_length=100, db_collation="utf8mb4_bin")
     destination = models.CharField(max_length=100, db_collation="utf8mb4_bin")
-    total_latency = models.DecimalField(max_digits=10, decimal_places=3, null=True, blank=True)
+    # Wider than Edge.latency (10 digits): a route sums many edges, so the total can exceed one edge's max.
+    total_latency = models.DecimalField(max_digits=15, decimal_places=3, null=True, blank=True)
     path = models.JSONField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices)
     error = models.TextField(null=True, blank=True)

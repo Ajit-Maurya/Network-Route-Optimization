@@ -101,3 +101,8 @@ class RouteHistoryView(APIView):
 def not_found(request, exception=None):
     """JSON 404 for URLs that match no route, so clients never receive an HTML page."""
     return JsonResponse({"error": "Not found."}, status=404)
+
+
+def server_error(request):
+    """JSON 500 for unexpected failures. The message is generic: internals are never leaked."""
+    return JsonResponse({"error": "Internal server error."}, status=500)
