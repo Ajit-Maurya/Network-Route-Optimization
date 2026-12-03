@@ -205,3 +205,16 @@ def test_shortest_after_node_delete(api_client, g1_db):
 
     assert_error(post_route(api_client, "A", "C"), 404)  # C was only reachable through B
     assert_error(post_route(api_client, "A", "B"), 400)  # B no longer exists
+
+
+def test_shortest_node_deleted_mid_request_400_and_logged(api_client, g1_db):
+    # The nodes exist at lookup time but are gone when the graph is loaded.
+    from unittest.mock import patch
+
+    with patch("routing.services.routing.build_graph", return_value={}):
+        response = post_route(api_client, "A", "D")
+
+    message = assert_error(response, 400)
+    assert "no longer exists" in message
+    row = RouteQuery.objects.get()
+    assert row.status == "error" and "no longer exists" in row.error

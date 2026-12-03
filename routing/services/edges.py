@@ -1,8 +1,9 @@
 from django.db import IntegrityError, transaction
 
-from routing.models import Edge, Node
+from routing.models import Edge
 
 from .errors import ServiceError
+from .nodes import lookup_nodes
 
 
 def create_edge(source, destination, latency):
@@ -14,12 +15,7 @@ def create_edge(source, destination, latency):
     if source == destination:
         raise ServiceError("A node cannot be connected to itself.")
 
-    nodes = {node.name: node for node in Node.objects.filter(name__in=[source, destination])}
-    missing = [name for name in (source, destination) if name not in nodes]
-    if missing:
-        quoted = ", ".join(f"'{name}'" for name in missing)
-        verb = "does" if len(missing) == 1 else "do"
-        raise ServiceError(f"Node{'' if len(missing) == 1 else 's'} {quoted} {verb} not exist.")
+    nodes = lookup_nodes(source, destination)
 
     node_a, node_b = sorted((nodes[source], nodes[destination]), key=lambda node: node.id)
     duplicate = ServiceError(f"An edge between '{source}' and '{destination}' already exists.")

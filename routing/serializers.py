@@ -49,3 +49,8 @@ class EdgeCreateSerializer(serializers.Serializer):
         min_value=Decimal("0.001"),
         coerce_to_string=False,
     )
+
+
+class RouteRequestSerializer(serializers.Serializer):
+    source = StrictCharField(max_length=100)
+    destination = StrictCharField(max_length=100)
