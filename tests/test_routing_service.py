@@ -53,3 +53,17 @@ def test_build_graph_empty_db_returns_empty_dict(db):
 def test_build_graph_query_count(g1_db, django_assert_max_num_queries):
     with django_assert_max_num_queries(2):
         build_graph()
+
+
+def test_build_graph_tolerates_edge_to_node_created_mid_load(db):
+    # A node + edge created between the two queries would otherwise raise KeyError.
+    from decimal import Decimal
+    from unittest.mock import patch
+
+    rows = [(901, 902, Decimal("4.500"))]
+    with patch("routing.services.routing.Edge.objects") as edges:
+        edges.values_list.return_value = rows
+
+        graph = build_graph()
+
+    assert graph == {901: [(902, 4.5)], 902: [(901, 4.5)]}
