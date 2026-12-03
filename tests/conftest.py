@@ -20,3 +20,10 @@ def G1():
         [("A", "B", 10.0), ("B", "D", 13.4), ("A", "D", 30.0), ("B", "C", 10.1)],
         nodes=["E"],
     )
+
+
+@pytest.fixture
+def api_client():
+    from rest_framework.test import APIClient
+
+    return APIClient()
