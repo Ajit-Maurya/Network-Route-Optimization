@@ -35,7 +35,7 @@ export PKG_CONFIG_PATH=/opt/homebrew/opt/mysql-client/lib/pkgconfig
 
 # 2. Python environment
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt     # or, faster: uv pip install -r requirements.txt
 
 # 3. Configuration and database
 cp .env.example .env            # then edit the passwords
