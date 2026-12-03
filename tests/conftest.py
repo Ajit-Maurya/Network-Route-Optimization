@@ -37,3 +37,26 @@ def make_node(db):
         return Node.objects.create(name=name)
 
     return _make_node
+
+
+@pytest.fixture
+def make_edge(db):
+    from decimal import Decimal
+
+    from routing.models import Edge
+
+    def _make_edge(node_x, node_y, latency):
+        """Create an edge between two Node instances, in canonical (lower id first) order."""
+        node_a, node_b = sorted((node_x, node_y), key=lambda node: node.id)
+        return Edge.objects.create(node_a=node_a, node_b=node_b, latency=Decimal(str(latency)))
+
+    return _make_edge
+
+
+@pytest.fixture
+def g1_db(make_node, make_edge):
+    """The reference graph G1 stored in the database. Returns {name: Node}."""
+    nodes = {name: make_node(name) for name in "ABCDE"}
+    for a, b, latency in [("A", "B", 10.0), ("B", "D", 13.4), ("A", "D", 30.0), ("B", "C", 10.1)]:
+        make_edge(nodes[a], nodes[b], latency)
+    return nodes
