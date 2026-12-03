@@ -1,11 +1,13 @@
+# `docker compose up --build` starts MySQL and the API with no manual steps.
+# Every value below has a development default; override them with a .env file or the shell.
 services:
   db:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-route_optimizer}
+      MYSQL_USER: ${DB_USER:-app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-app-password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-password}
     ports:
       - "${DB_PORT:-3306}:3306"
     volumes:
@@ -16,6 +18,23 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-only-insecure-key-change-me}
+      DEBUG: "false"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DB_NAME: ${DB_NAME:-route_optimizer}
+      DB_USER: ${DB_USER:-app}
+      DB_PASSWORD: ${DB_PASSWORD:-app-password}
+      DB_HOST: db
+      DB_PORT: "3306"
+    ports:
+      - "${APP_PORT:-8000}:8000"
 
 volumes:
   db_data:
