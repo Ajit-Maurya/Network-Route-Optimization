@@ -96,3 +96,14 @@ def test_dijkstra_stale_heap_entries_ignored():
 
     assert result == (3.0, ["A", "C", "B", "D"])
     assert max(graph.expansions.values()) == 1
+
+
+def test_dijkstra_handles_a_large_graph():
+    # A 5,000-node chain with a shortcut: no recursion, no quadratic blow-up.
+    size = 5000
+    edges = [(i, i + 1, 1.0) for i in range(size - 1)]
+    edges.append((0, size - 1, 10.0))
+    graph = make_graph(edges)
+
+    assert dijkstra(graph, 0, size - 1) == (10.0, [0, size - 1])
+    assert dijkstra(graph, 0, size - 2) == (11.0, [0, size - 1, size - 2])
