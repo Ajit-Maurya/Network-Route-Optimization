@@ -1,21 +1,13 @@
 import pytest
 
 from routing.models import Node
+from tests.helpers import assert_error
 
 pytestmark = pytest.mark.django_db
 
 
 def post_node(client, payload):
     return client.post("/nodes", payload, format="json")
-
-
-def assert_error(response, status):
-    """Every error uses one shape: exactly {"error": "<non-empty message>"}."""
-    assert response.status_code == status
-    body = response.json()
-    assert set(body) == {"error"}
-    assert isinstance(body["error"], str) and body["error"]
-    return body["error"]
 
 
 def test_create_node_returns_201(api_client):

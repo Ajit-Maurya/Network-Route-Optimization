@@ -27,3 +27,13 @@ def api_client():
     from rest_framework.test import APIClient
 
     return APIClient()
+
+
+@pytest.fixture
+def make_node(db):
+    from routing.models import Node
+
+    def _make_node(name):
+        return Node.objects.create(name=name)
+
+    return _make_node
