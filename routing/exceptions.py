@@ -4,6 +4,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
 
+from .services.errors import ServiceError
+
 
 def _messages(detail, field=None):
     """Flatten DRF's nested validation errors into readable ``field: message`` strings."""
@@ -23,6 +25,9 @@ def _messages(detail, field=None):
 
 
 def custom_exception_handler(exc, context):
+    if isinstance(exc, ServiceError):
+        return Response({"error": exc.message}, status=exc.status)
+
     response = drf_exception_handler(exc, context)
 
     if response is None:
