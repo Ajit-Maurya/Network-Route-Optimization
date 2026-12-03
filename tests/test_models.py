@@ -27,6 +27,15 @@ def test_node_name_unique():
             Node.objects.create(name="A")
 
 
+def test_node_name_is_case_sensitive():
+    # MySQL's default collation would treat these as duplicates and match both on lookup.
+    Node.objects.create(name="ServerA")
+    Node.objects.create(name="servera")
+
+    assert Node.objects.count() == 2
+    assert Node.objects.filter(name="ServerA").count() == 1
+
+
 def test_edge_unique_pair():
     a, b = _nodes("A", "B")
     _create_edge(a, b)
