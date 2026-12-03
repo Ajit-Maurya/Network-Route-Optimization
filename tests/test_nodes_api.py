@@ -102,3 +102,26 @@ def test_create_node_integrity_race_400(api_client):
         response = post_node(api_client, {"name": "RaceNode"})
 
     assert_error(response, 400)
+
+
+# --- GET /nodes ---------------------------------------------------------------------------
+
+
+def test_list_nodes_empty(api_client):
+    response = api_client.get("/nodes")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_nodes_returns_all(api_client, make_node):
+    a, b, c = make_node("A"), make_node("B"), make_node("C")
+
+    response = api_client.get("/nodes")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"id": a.id, "name": "A"},
+        {"id": b.id, "name": "B"},
+        {"id": c.id, "name": "C"},
+    ]

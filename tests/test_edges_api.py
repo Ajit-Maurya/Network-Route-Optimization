@@ -162,3 +162,31 @@ def test_create_edge_integrity_race_400(api_client, ab):
 
     assert_error(response, 400)
     assert Edge.objects.count() == 0
+
+
+# --- GET /edges ---------------------------------------------------------------------------
+
+
+def test_list_edges_empty(api_client):
+    response = api_client.get("/edges")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_list_edges_returns_all(api_client, g1_db):
+    response = api_client.get("/edges")
+
+    assert response.status_code == 200
+    edges = list(Edge.objects.order_by("id"))
+    assert response.json() == [
+        {"id": edges[0].id, "source": "A", "destination": "B", "latency": 10.0},
+        {"id": edges[1].id, "source": "B", "destination": "D", "latency": 13.4},
+        {"id": edges[2].id, "source": "A", "destination": "D", "latency": 30.0},
+        {"id": edges[3].id, "source": "B", "destination": "C", "latency": 10.1},
+    ]
+
+
+def test_list_edges_is_a_single_query(api_client, g1_db, django_assert_num_queries):
+    with django_assert_num_queries(1):
+        api_client.get("/edges")
