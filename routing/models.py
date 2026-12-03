@@ -44,8 +44,9 @@ class RouteQuery(models.Model):
         NO_PATH = "no_path"
         ERROR = "error"
 
-    source = models.CharField(max_length=100)
-    destination = models.CharField(max_length=100)
+    # Binary collation, like Node.name, so history filters are case-sensitive.
+    source = models.CharField(max_length=100, db_collation="utf8mb4_bin")
+    destination = models.CharField(max_length=100, db_collation="utf8mb4_bin")
     total_latency = models.DecimalField(max_digits=10, decimal_places=3, null=True, blank=True)
     path = models.JSONField(null=True, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices)
